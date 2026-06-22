@@ -1209,5 +1209,7 @@ if __name__ == '__main__':
         db.create_all()
         seed_database()
     debug_mode = os.getenv('DEBUG', 'True').lower() == 'true'
-    print("[START] PayrollPro running at http://127.0.0.1:5000")
-    app.run(debug=debug_mode, host='127.0.0.1', port=5000)
+    host = os.getenv('HOST', '0.0.0.0')
+    port = int(os.getenv('PORT', 5000))
+    print(f"[START] PayrollPro running at http://{host}:{port}")
+    app.run(debug=debug_mode, host=host, port=port)

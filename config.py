@@ -8,8 +8,17 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.getenv('SECRET_KEY') or secrets.token_hex(64)
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///payroll.db')
+    _database_url = os.getenv('DATABASE_URL', 'sqlite:///payroll.db')
+    if _database_url.startswith('postgres://'):
+        _database_url = _database_url.replace('postgres://', 'postgresql://', 1)
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        'pool_pre_ping': True,
+        'pool_size': int(os.getenv('SQLALCHEMY_POOL_SIZE', 5)),
+        'max_overflow': int(os.getenv('SQLALCHEMY_MAX_OVERFLOW', 10)),
+    }
+    PREFERRED_URL_SCHEME = 'https'
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=int(os.getenv('SESSION_TIMEOUT_MINUTES', 30)))
