@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Department Salary Report{% endblock %}
+{% block page_title %}Department Salary Report{% endblock %}
+{% block breadcrumb %}Reports › Department Salary{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label class="form-label" style="margin:0;">Period:</label>
+      <select name="month" class="form-select" style="width:140px;">
+        {% for m in range(1, 13) %}
+        <option value="{{ m }}" {{ 'selected' if m == month }}>
+          {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+        </option>
+        {% endfor %}
+      </select>
+      <select name="year" class="form-select" style="width:100px;">
+        {% for y in range(2023, 2027) %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+    </form>
+  </div>
+</div>
+
+{% for dept in dept_report %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <div class="card-title">🏢 {{ dept.name }}</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span class="chip">{{ dept.emp_count }} employees</span>
+      <span class="badge badge-success">Net: PKR {{ "{:,.0f}".format(dept.total_net) }}</span>
+    </div>
+  </div>
+  {% if dept.payrolls %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Employee</th><th>Designation</th><th>Gross</th><th>Deductions</th><th>Net Salary</th></tr>
+      </thead>
+      <tbody>
+        {% for p in dept.payrolls %}
+        <tr>
+          <td style="font-weight:600;">{{ p.employee.full_name }}</td>
+          <td class="text-muted">{{ p.employee.designation }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+          <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--surface);font-weight:700;">
+          <td colspan="2" style="padding:10px 14px;color:var(--text-muted);">DEPT TOTAL</td>
+          <td class="font-mono" style="padding:10px 14px;">PKR {{ "{:,.0f}".format(dept.total_gross) }}</td>
+          <td></td>
+          <td class="font-mono" style="padding:10px 14px;color:var(--success);">PKR {{ "{:,.0f}".format(dept.total_net) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <div class="empty-state" style="padding:20px;">
+      <p>No payroll data for this period.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

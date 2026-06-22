@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Assign Salary — {{ emp.full_name }}{% endblock %}
+{% block page_title %}Salary Structure{% endblock %}
+{% block breadcrumb %}Salary › {{ emp.full_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-body" style="display:flex;align-items:center;gap:16px;padding:16px 20px;">
+      <div class="avatar" style="width:50px;height:50px;font-size:20px;">{{ emp.full_name[0] }}</div>
+      <div>
+        <div style="font-weight:700;font-size:16px;">{{ emp.full_name }}</div>
+        <div style="color:var(--text-muted);font-size:13px;">
+          {{ emp.employee_code }} · {{ emp.designation }} · {{ emp.department.name if emp.department else '—' }}
+        </div>
+      </div>
+      <div style="margin-left:auto;text-align:right;">
+        <div style="font-size:12px;color:var(--text-dim);">Basic Salary</div>
+        <div style="font-size:20px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace;">
+          PKR {{ "{:,.0f}".format(emp.basic_salary) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{{ '✏️ Update Salary Structure' if existing else '➕ Assign Salary Structure' }}</div>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--success);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(16,185,129,0.2);">
+            ➕ Allowances
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">House Allowance (PKR)</label>
+              <input type="number" name="house_allowance" class="form-control" min="0" step="0.01"
+                     value="{{ existing.house_allowance if existing else '' }}" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Medical Allowance (PKR)</label>
+              <input type="number" name="medical_allowance" class="form-control" min="0" step="0.01"
+                     value="{{ existing.medical_allowance if existing else '' }}" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Transport Allowance (PKR)</label>
+              <input type="number" name="transport_allowance" class="form-control" min="0" step="0.01"
+                     value="{{ existing.transport_allowance if existing else '' }}" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--danger);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(239,68,68,0.2);">
+            ➖ Deductions
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Tax (PKR)</label>
+              <input type="number" name="tax" class="form-control" min="0" step="0.01"
+                     value="{{ existing.tax if existing else '' }}" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Loan Deduction (PKR)</label>
+              <input type="number" name="loan_deduction" class="form-control" min="0" step="0.01"
+                     value="{{ existing.loan_deduction if existing else '' }}" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Other Deductions (PKR)</label>
+              <input type="number" name="other_deductions" class="form-control" min="0" step="0.01"
+                     value="{{ existing.other_deductions if existing else '' }}" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Effective From *</label>
+          <input type="date" name="effective_from" class="form-control" required style="width:220px;"
+                 value="{{ existing.effective_from.isoformat() if existing else '' }}">
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="submit" class="btn btn-primary">
+            {{ '💾 Update Structure' if existing else '✅ Assign Structure' }}
+          </button>
+          <a href="{{ url_for('salary_structures') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block breadcrumb %}Administration › Users{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('add_user') }}" class="btn btn-primary btn-sm">+ Add User</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">🔑 System Users</div>
+    <span class="chip">{{ users | length }} total</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Username</th><th>Role</th><th>Employee</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="text-dim">{{ loop.index }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-sm">{{ u.username[0].upper() }}</div>
+              <span style="font-weight:600;">{{ u.username }}</span>
+            </div>
+          </td>
+          <td>
+            {% set badge = {'admin': 'danger', 'hr': 'info', 'payroll': 'warning', 'employee': 'muted'} %}
+            <span class="badge badge-{{ badge.get(u.role, 'muted') }}">
+              {% if u.role == 'admin' %}👑 Administrator
+              {% elif u.role == 'hr' %}👔 HR Officer
+              {% elif u.role == 'payroll' %}💰 Payroll Officer
+              {% else %}👤 Employee{% endif %}
+            </span>
+          </td>
+          <td>
+            {% if u.employee %}
+            <span class="text-muted">{{ u.employee.full_name }}</span>
+            {% else %}<span class="text-dim">—</span>{% endif %}
+          </td>
+          <td class="font-mono text-dim" style="font-size:12px;">{{ u.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

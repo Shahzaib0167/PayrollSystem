@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Payroll Summary Report{% endblock %}
+{% block page_title %}Payroll Summary Report{% endblock %}
+{% block breadcrumb %}Reports › Payroll Summary{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label class="form-label" style="margin:0;">Period:</label>
+      <select name="month" class="form-select" style="width:140px;">
+        {% for m in range(1, 13) %}
+        <option value="{{ m }}" {{ 'selected' if m == month }}>
+          {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+        </option>
+        {% endfor %}
+      </select>
+      <select name="year" class="form-select" style="width:100px;">
+        {% for y in range(2023, 2027) %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+    </form>
+  </div>
+</div>
+
+{% if payrolls %}
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+  <div class="stat-card blue">
+    <div class="stat-icon blue">👥</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ payrolls | length }}</div>
+      <div class="stat-label">Employees</div>
+    </div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-icon amber">📊</div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:18px;">PKR {{ "{:,.0f}".format(total_gross) }}</div>
+      <div class="stat-label">Total Gross Salary</div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">💰</div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:18px;">PKR {{ "{:,.0f}".format(total_net) }}</div>
+      <div class="stat-label">Total Net Salary</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📊 Payroll Summary —
+      {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1] }} {{ year }}
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Employee</th>
+          <th>Dept</th>
+          <th>Basic</th>
+          <th>Allowances</th>
+          <th>Gross</th>
+          <th>Tax</th>
+          <th>Other Deductions</th>
+          <th>Absent Deduction</th>
+          <th>Net Salary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payrolls %}
+        <tr>
+          <td class="text-dim">{{ loop.index }}</td>
+          <td>
+            <div style="font-weight:600;">{{ p.employee.full_name }}</div>
+            <div style="font-size:12px;color:var(--text-dim);">{{ p.employee.employee_code }}</div>
+          </td>
+          <td>{{ p.employee.department.name if p.employee.department else '—' }}</td>
+          <td class="font-mono">{{ "{:,.0f}".format(p.basic_salary) }}</td>
+          <td class="font-mono text-success">
+            +{{ "{:,.0f}".format(p.house_allowance + p.medical_allowance + p.transport_allowance) }}
+          </td>
+          <td class="font-mono fw-bold">{{ "{:,.0f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-danger">-{{ "{:,.0f}".format(p.tax) }}</td>
+          <td class="font-mono text-danger">
+            -{{ "{:,.0f}".format(p.loan_deduction + p.other_deductions) }}
+          </td>
+          <td class="font-mono text-danger">-{{ "{:,.0f}".format(p.absent_deduction) }}</td>
+          <td class="font-mono text-success fw-bold">{{ "{:,.0f}".format(p.net_salary) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10">
+            <div class="empty-state">
+              <div class="icon">📊</div>
+              <h3>No payroll data</h3>
+              <p>Generate payroll for this period first.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if payrolls %}
+      <tfoot>
+        <tr style="background:var(--surface);font-weight:700;">
+          <td colspan="5" style="padding:12px 14px;color:var(--text-muted);">TOTALS</td>
+          <td class="font-mono" style="padding:12px 14px;">PKR {{ "{:,.0f}".format(total_gross) }}</td>
+          <td colspan="2" style="padding:12px 14px;font-family:'JetBrains Mono',monospace;color:var(--danger);">
+            -PKR {{ "{:,.0f}".format(total_deductions) }}
+          </td>
+          <td></td>
+          <td class="font-mono" style="padding:12px 14px;color:var(--success);font-size:15px;">
+            PKR {{ "{:,.0f}".format(total_net) }}
+          </td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

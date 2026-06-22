@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;">
+  <a href="{{ url_for('report_payroll_summary') }}" style="text-decoration:none;">
+    <div class="card" style="cursor:pointer;transition:all 0.25s;">
+      <div class="card-body" style="padding:28px;display:flex;gap:20px;align-items:flex-start;">
+        <div class="stat-icon blue" style="width:52px;height:52px;font-size:24px;">📊</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Payroll Summary Report</div>
+          <div style="color:var(--text-muted);font-size:13.5px;">
+            Monthly payroll summary with totals for all employees — gross, deductions, and net salaries.
+          </div>
+          <div class="badge badge-primary" style="margin-top:12px;">View Report →</div>
+        </div>
+      </div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('report_department_salary') }}" style="text-decoration:none;">
+    <div class="card" style="cursor:pointer;transition:all 0.25s;">
+      <div class="card-body" style="padding:28px;display:flex;gap:20px;align-items:flex-start;">
+        <div class="stat-icon green" style="width:52px;height:52px;font-size:24px;">🏢</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Department Salary Report</div>
+          <div style="color:var(--text-muted);font-size:13.5px;">
+            Department-wise payroll breakdown with headcount, gross and net totals per department.
+          </div>
+          <div class="badge badge-success" style="margin-top:12px;">View Report →</div>
+        </div>
+      </div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('report_attendance') }}" style="text-decoration:none;">
+    <div class="card" style="cursor:pointer;transition:all 0.25s;">
+      <div class="card-body" style="padding:28px;display:flex;gap:20px;align-items:flex-start;">
+        <div class="stat-icon cyan" style="width:52px;height:52px;font-size:24px;">📅</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Attendance Report</div>
+          <div style="color:var(--text-muted);font-size:13.5px;">
+            Monthly attendance summary for all employees — present, absent, and leave days.
+          </div>
+          <div class="badge badge-info" style="margin-top:12px;">View Report →</div>
+        </div>
+      </div>
+    </div>
+  </a>
+
+  <div class="card">
+    <div class="card-body" style="padding:28px;display:flex;gap:20px;align-items:flex-start;">
+      <div class="stat-icon purple" style="width:52px;height:52px;font-size:24px;">👤</div>
+      <div style="flex:1;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Employee History Report</div>
+        <div style="color:var(--text-muted);font-size:13.5px;margin-bottom:12px;">
+          Individual employee payroll history — full salary records across all months.
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="{{ url_for('employees') }}" class="btn btn-ghost btn-sm">Browse Employees</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

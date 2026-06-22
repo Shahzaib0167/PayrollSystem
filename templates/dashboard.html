@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+
+{% block content %}
+{% set role = current_user.role %}
+
+{% if role in ['admin', 'hr', 'payroll'] %}
+<!-- ── Stats ─────────────────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-icon blue">👥</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.total_employees }}</div>
+      <div class="stat-label">Active Employees</div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">🏢</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.total_departments }}</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+  <div class="stat-card cyan">
+    <div class="stat-icon cyan">✅</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.present_today }}</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon red">❌</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.absent_today }}</div>
+      <div class="stat-label">Absent Today</div>
+    </div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-icon amber">📊</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.payroll_this_month }}</div>
+      <div class="stat-label">Payrolls This Month</div>
+    </div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple">💰</div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:18px">PKR {{ "{:,.0f}".format(stats.total_payroll) }}</div>
+      <div class="stat-label">Total Payroll This Month</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts & Tables ────────────────────────────────────────── -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+  <!-- Department Chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏢 Employees by Department</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="deptChart"
+          data-labels='{{ stats.dept_data | map(attribute="name") | list | tojson }}'
+          data-values='{{ stats.dept_data | map(attribute="count") | list | tojson }}'></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚡ Quick Actions</div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% if role in ['admin', 'hr'] %}
+        <a href="{{ url_for('add_employee') }}" class="btn btn-primary">
+          👤 Add New Employee
+        </a>
+        <a href="{{ url_for('attendance') }}" class="btn btn-ghost">
+          📅 Mark Today's Attendance
+        </a>
+        {% endif %}
+        {% if role in ['admin', 'payroll'] %}
+        <a href="{{ url_for('generate_payroll') }}" class="btn btn-success">
+          💰 Generate Payroll
+        </a>
+        <a href="{{ url_for('salary_structures') }}" class="btn btn-ghost">
+          📋 Manage Salary Structures
+        </a>
+        {% endif %}
+        <a href="{{ url_for('reports') }}" class="btn btn-ghost">
+          📈 View Reports
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Payrolls -->
+{% if stats.recent_payrolls %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📋 Recent Payroll Records</div>
+    <a href="{{ url_for('payroll_list') }}" class="btn btn-ghost btn-sm">View All</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Month / Year</th>
+          <th>Gross Salary</th>
+          <th>Net Salary</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in stats.recent_payrolls %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-sm">{{ p.employee.full_name[0] }}</div>
+              <div>
+                <div style="font-weight:600;">{{ p.employee.full_name }}</div>
+                <div style="font-size:12px;color:var(--text-dim);">{{ p.employee.employee_code }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.employee.department.name if p.employee.department else '—' }}</td>
+          <td class="font-mono">{{ "%02d"|format(p.month) }}/{{ p.year }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+          <td>
+            <span class="badge badge-{{ 'success' if p.status == 'processed' else 'warning' if p.status == 'paid' else 'muted' }}">
+              {{ p.status.title() }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('view_payroll', payroll_id=p.id) }}" class="btn btn-ghost btn-sm">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% elif role == 'employee' %}
+<!-- ── Employee Self-Service Dashboard ─────────────────────────── -->
+{% set emp = stats.employee %}
+{% if emp %}
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px;">
+  <!-- Profile Card -->
+  <div>
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:28px;">
+        <div class="avatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 16px;">
+          {{ emp.full_name[0] }}
+        </div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:4px;">{{ emp.full_name }}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">{{ emp.designation }}</div>
+        <span class="badge badge-primary">{{ emp.department.name if emp.department else '—' }}</span>
+        <div class="divider"></div>
+        <div style="text-align:left;display:flex;flex-direction:column;gap:8px;">
+          <div class="payslip-row">
+            <span class="payslip-label">Employee ID</span>
+            <span class="payslip-value font-mono">{{ emp.employee_code }}</span>
+          </div>
+          <div class="payslip-row">
+            <span class="payslip-label">Email</span>
+            <span style="font-size:12px;color:var(--text-muted);">{{ emp.email }}</span>
+          </div>
+          <div class="payslip-row">
+            <span class="payslip-label">Joining Date</span>
+            <span class="payslip-value font-mono">{{ emp.joining_date.strftime('%d %b %Y') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if stats.att_today %}
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header"><div class="card-title">📅 Today's Attendance</div></div>
+      <div class="card-body">
+        <div class="payslip-row">
+          <span class="payslip-label">Status</span>
+          <span class="badge badge-{{ 'success' if stats.att_today.status == 'present' else 'danger' if stats.att_today.status == 'absent' else 'warning' }}">
+            {{ stats.att_today.status.title() }}
+          </span>
+        </div>
+        {% if stats.att_today.check_in %}
+        <div class="payslip-row">
+          <span class="payslip-label">Check-in</span>
+          <span class="payslip-value">{{ stats.att_today.check_in }}</span>
+        </div>
+        {% endif %}
+        {% if stats.att_today.check_out %}
+        <div class="payslip-row">
+          <span class="payslip-label">Check-out</span>
+          <span class="payslip-value">{{ stats.att_today.check_out }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Payslips -->
+  <div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+      <div class="stat-card blue">
+        <div class="stat-icon blue">💰</div>
+        <div class="stat-info">
+          <div class="stat-value" style="font-size:20px;">
+            {% if stats.payrolls %}PKR {{ "{:,.0f}".format(stats.payrolls[0].net_salary) }}{% else %}—{% endif %}
+          </div>
+          <div class="stat-label">Latest Net Salary</div>
+        </div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">📊</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.payrolls | length }}</div>
+          <div class="stat-label">Payslips Available</div>
+        </div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-icon amber">💵</div>
+        <div class="stat-info">
+          <div class="stat-value" style="font-size:20px;">PKR {{ "{:,.0f}".format(emp.basic_salary) }}</div>
+          <div class="stat-label">Basic Salary</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 Recent Payslips</div>
+        <a href="{{ url_for('self_payroll_history') }}" class="btn btn-ghost btn-sm">View All</a>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Month/Year</th>
+              <th>Gross Salary</th>
+              <th>Deductions</th>
+              <th>Net Salary</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in stats.payrolls %}
+            <tr>
+              <td class="font-mono">{{ "%02d"|format(p.month) }}/{{ p.year }}</td>
+              <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+              <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+              <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+              <td>
+                <a href="{{ url_for('view_payroll', payroll_id=p.id) }}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{{ url_for('generate_payslip', payroll_id=p.id) }}" class="btn btn-outline-primary btn-sm">⬇ PDF</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5"><div class="empty-state"><p>No payroll records yet.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

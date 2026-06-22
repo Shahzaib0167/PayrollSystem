@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if emp else 'Add' }} Employee{% endblock %}
+{% block page_title %}{{ 'Edit' if emp else 'Add New' }} Employee{% endblock %}
+{% block breadcrumb %}Employees › {{ 'Edit' if emp else 'Add' }}{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{{ '✏️ Edit Employee' if emp else '➕ New Employee' }}</div>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--text-dim);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            Personal Information
+          </div>
+          <div class="form-grid">
+            {% if not emp %}
+            <div class="form-group">
+              <label class="form-label">Employee Code *</label>
+              <input type="text" name="employee_code" class="form-control" required
+                     placeholder="e.g. EMP006">
+            </div>
+            {% endif %}
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="full_name" class="form-control" required
+                     value="{{ emp.full_name if emp else '' }}" placeholder="Full legal name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CNIC / National ID *</label>
+              <input type="text" name="cnic" class="form-control" required
+                     value="{{ emp.cnic if emp else '' }}" placeholder="XXXXX-XXXXXXX-X">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" class="form-control" required
+                     value="{{ emp.email if emp else '' }}" placeholder="employee@company.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="text" name="phone" class="form-control" required
+                     value="{{ emp.phone if emp else '' }}" placeholder="03XX-XXXXXXX">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--text-dim);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            Job Information
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Department *</label>
+              <select name="department_id" class="form-select" required>
+                <option value="">Select Department</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}"
+                  {{ 'selected' if emp and emp.department_id == dept.id }}>{{ dept.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Designation *</label>
+              <input type="text" name="designation" class="form-control" required
+                     value="{{ emp.designation if emp else '' }}" placeholder="e.g. Software Engineer">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Joining Date *</label>
+              <input type="date" name="joining_date" class="form-control" required
+                     value="{{ emp.joining_date.isoformat() if emp else '' }}">
+            </div>
+            {% if emp %}
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="active" {{ 'selected' if emp.status == 'active' }}>Active</option>
+                <option value="inactive" {{ 'selected' if emp.status == 'inactive' }}>Inactive</option>
+              </select>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--text-dim);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            Financial Information
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Basic Salary (PKR) *</label>
+              <input type="number" name="basic_salary" class="form-control" required
+                     value="{{ emp.basic_salary if emp else '' }}" placeholder="50000" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bank Account Number</label>
+              <input type="text" name="bank_account" class="form-control"
+                     value="{{ emp.bank_account if emp else '' }}" placeholder="PK36ALFA0000000012345678">
+            </div>
+          </div>
+        </div>
+
+        {% if not emp %}
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+                      color:var(--text-dim);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            Portal Account (Optional)
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" name="username" class="form-control"
+                     placeholder="Portal login username">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control"
+                     placeholder="Portal login password">
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-primary">
+            {{ '💾 Save Changes' if emp else '✅ Add Employee' }}
+          </button>
+          <a href="{{ url_for('employees') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

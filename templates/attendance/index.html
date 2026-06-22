@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block breadcrumb %}Attendance › Daily Record{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;align-items:center;gap:12px;">
+      <label class="form-label" style="margin:0;white-space:nowrap;">📅 Select Date:</label>
+      <input type="date" name="date" class="form-control" style="width:180px;"
+             value="{{ selected_date.isoformat() }}" onchange="this.form.submit()">
+      <a href="{{ url_for('attendance') }}" class="btn btn-ghost btn-sm">Today</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📋 Attendance — {{ selected_date.strftime('%A, %d %B %Y') }}</div>
+    <div style="display:flex;gap:8px;">
+      <span class="badge badge-success">
+        Present: {{ records.values() | selectattr('status', 'equalto', 'present') | list | length }}
+      </span>
+      <span class="badge badge-danger">
+        Absent: {{ records.values() | selectattr('status', 'equalto', 'absent') | list | length }}
+      </span>
+      <span class="badge badge-warning">
+        Leave: {{ records.values() | selectattr('status', 'equalto', 'leave') | list | length }}
+      </span>
+    </div>
+  </div>
+  <form method="POST" action="{{ url_for('mark_attendance') }}">
+    <input type="hidden" name="date" value="{{ selected_date.isoformat() }}">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in employees %}
+          {% set rec = records.get(emp.id) %}
+          <tr class="attendance-row">
+            <td class="text-dim">{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar avatar-sm">{{ emp.full_name[0] }}</div>
+                <div>
+                  <div style="font-weight:600;">{{ emp.full_name }}</div>
+                  <div style="font-size:12px;color:var(--text-dim);">{{ emp.employee_code }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ emp.department.name if emp.department else '—' }}</td>
+            <td>
+              <select name="status_{{ emp.id }}" class="form-select" style="width:130px;padding:6px 10px;">
+                <option value="present" {{ 'selected' if rec and rec.status == 'present' }}>✅ Present</option>
+                <option value="absent" {{ 'selected' if rec and rec.status == 'absent' }}>❌ Absent</option>
+                <option value="leave" {{ 'selected' if rec and rec.status == 'leave' }}>🏖️ On Leave</option>
+              </select>
+            </td>
+            <td>
+              <input type="time" name="checkin_{{ emp.id }}" class="form-control"
+                     style="width:120px;padding:6px;" value="{{ rec.check_in if rec and rec.check_in else '' }}">
+            </td>
+            <td>
+              <input type="time" name="checkout_{{ emp.id }}" class="form-control"
+                     style="width:120px;padding:6px;" value="{{ rec.check_out if rec and rec.check_out else '' }}">
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6"><div class="empty-state"><p>No active employees found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if employees %}
+    <div style="padding:16px 20px;border-top:1px solid var(--border);display:flex;gap:10px;">
+      <button type="submit" class="btn btn-success">💾 Save Attendance</button>
+      <a href="{{ url_for('attendance') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

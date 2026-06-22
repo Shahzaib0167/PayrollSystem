@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Employee History — {{ emp.full_name }}{% endblock %}
+{% block page_title %}Employee Payroll History{% endblock %}
+{% block breadcrumb %}Reports › Employee History{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="display:flex;align-items:center;gap:16px;padding:16px 20px;">
+    <div class="avatar" style="width:50px;height:50px;font-size:20px;">{{ emp.full_name[0] }}</div>
+    <div>
+      <div style="font-weight:700;font-size:16px;">{{ emp.full_name }}</div>
+      <div style="color:var(--text-muted);font-size:13px;">
+        {{ emp.employee_code }} · {{ emp.designation }}
+      </div>
+    </div>
+    <div style="margin-left:auto;">
+      <div style="font-size:12px;color:var(--text-dim);">Total Records</div>
+      <div style="font-size:24px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace;">
+        {{ payrolls | length }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📈 Complete Payroll History</div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Month / Year</th>
+          <th>Basic Salary</th>
+          <th>Gross Salary</th>
+          <th>Deductions</th>
+          <th>Net Salary</th>
+          <th>Absent Days</th>
+          <th>Status</th>
+          <th>Payslip</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payrolls %}
+        <tr>
+          <td class="text-dim">{{ loop.index }}</td>
+          <td class="font-mono">{{ "%02d"|format(p.month) }}/{{ p.year }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.basic_salary) }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+          <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+          <td>{{ p.days_absent or 0 }}</td>
+          <td><span class="badge badge-success">{{ p.status.title() }}</span></td>
+          <td>
+            <a href="{{ url_for('generate_payslip', payroll_id=p.id) }}"
+               class="btn btn-outline-primary btn-sm">⬇ PDF</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9"><div class="empty-state"><p>No payroll history.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

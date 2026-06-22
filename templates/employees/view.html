@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}{{ emp.full_name }}{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+{% block breadcrumb %}Employees › {{ emp.full_name }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('edit_employee', emp_id=emp.id) }}" class="btn btn-ghost btn-sm">✏️ Edit</a>
+{% if current_user.role in ['admin', 'payroll'] %}
+<a href="{{ url_for('assign_salary', emp_id=emp.id) }}" class="btn btn-primary btn-sm">💰 Salary Structure</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:320px 1fr;gap:20px;">
+  <!-- Left: Profile Card -->
+  <div>
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:28px;">
+        <div class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 16px;">
+          {{ emp.full_name[0] }}
+        </div>
+        <div style="font-size:18px;font-weight:700;">{{ emp.full_name }}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin:4px 0 12px;">{{ emp.designation }}</div>
+        <span class="badge badge-{{ 'success' if emp.status == 'active' else 'danger' }}">
+          {{ emp.status.title() }}
+        </span>
+        <div class="divider"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+          {% set info = [
+            ('🆔', 'Employee ID', emp.employee_code),
+            ('🏢', 'Department', emp.department.name if emp.department else '—'),
+            ('📧', 'Email', emp.email),
+            ('📱', 'Phone', emp.phone),
+            ('🪪', 'CNIC', emp.cnic),
+            ('🗓️', 'Joined', emp.joining_date.strftime('%d %b %Y')),
+            ('🏦', 'Bank Account', emp.bank_account or '—'),
+          ] %}
+          {% for icon, label, value in info %}
+          <div>
+            <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;">
+              {{ icon }} {{ label }}
+            </div>
+            <div style="font-size:13.5px;color:var(--text);margin-top:2px;
+                        font-family:{{ "'JetBrains Mono',monospace" if label == 'Employee ID' or label == 'CNIC' else 'inherit' }}">
+              {{ value }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Salary Structure -->
+    {% if salary_struct %}
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <div class="card-title">💰 Salary Structure</div>
+        <span class="badge badge-success">Active</span>
+      </div>
+      <div class="card-body">
+        <div class="payslip-row">
+          <span class="payslip-label">Basic Salary</span>
+          <span class="payslip-value font-mono">PKR {{ "{:,.0f}".format(emp.basic_salary) }}</span>
+        </div>
+        <div style="margin-top:10px;font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;">Allowances</div>
+        <div class="payslip-row">
+          <span class="payslip-label">House</span>
+          <span class="payslip-value text-success font-mono">+PKR {{ "{:,.0f}".format(salary_struct.house_allowance) }}</span>
+        </div>
+        <div class="payslip-row">
+          <span class="payslip-label">Medical</span>
+          <span class="payslip-value text-success font-mono">+PKR {{ "{:,.0f}".format(salary_struct.medical_allowance) }}</span>
+        </div>
+        <div class="payslip-row">
+          <span class="payslip-label">Transport</span>
+          <span class="payslip-value text-success font-mono">+PKR {{ "{:,.0f}".format(salary_struct.transport_allowance) }}</span>
+        </div>
+        <div style="margin-top:10px;font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;">Deductions</div>
+        <div class="payslip-row">
+          <span class="payslip-label">Tax</span>
+          <span class="payslip-value text-danger font-mono">-PKR {{ "{:,.0f}".format(salary_struct.tax) }}</span>
+        </div>
+        <div class="payslip-row">
+          <span class="payslip-label">Loan</span>
+          <span class="payslip-value text-danger font-mono">-PKR {{ "{:,.0f}".format(salary_struct.loan_deduction) }}</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right: Tabs -->
+  <div>
+    <!-- Payroll History -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="card-title">📊 Payroll History</div>
+        <a href="{{ url_for('report_employee_history', emp_id=emp.id) }}" class="btn btn-ghost btn-sm">Full Report</a>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Month/Year</th>
+              <th>Gross</th>
+              <th>Deductions</th>
+              <th>Net Salary</th>
+              <th>Absent Days</th>
+              <th>Status</th>
+              <th>Payslip</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payrolls %}
+            <tr>
+              <td class="font-mono">{{ "%02d"|format(p.month) }}/{{ p.year }}</td>
+              <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+              <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+              <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+              <td>{{ p.days_absent }}</td>
+              <td><span class="badge badge-success">{{ p.status.title() }}</span></td>
+              <td>
+                <a href="{{ url_for('generate_payslip', payroll_id=p.id) }}"
+                   class="btn btn-outline-primary btn-sm">⬇ PDF</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7"><div class="empty-state"><p>No payroll records yet.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Attendance -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📅 Recent Attendance</div>
+        <a href="{{ url_for('attendance_history', emp_id=emp.id) }}" class="btn btn-ghost btn-sm">View All</a>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for a in attendance %}
+            <tr>
+              <td class="font-mono">{{ a.date.strftime('%d %b %Y') }}</td>
+              <td>{{ a.check_in or '—' }}</td>
+              <td>{{ a.check_out or '—' }}</td>
+              <td>
+                <span class="badge badge-{{ 'success' if a.status == 'present' else 'danger' if a.status == 'absent' else 'warning' }}">
+                  {{ a.status.title() }}
+                </span>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4"><div class="empty-state"><p>No attendance records.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Add User{% endblock %}
+{% block page_title %}Add User{% endblock %}
+{% block breadcrumb %}Users › Add{% endblock %}
+
+{% block content %}
+<div style="max-width:550px;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">➕ Create New User</div></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+          <input type="text" name="username" class="form-control" required placeholder="Login username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-control" required placeholder="Secure password">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select name="role" class="form-select" required>
+            <option value="admin">👑 Administrator</option>
+            <option value="hr">👔 HR Officer</option>
+            <option value="payroll">💰 Payroll Officer</option>
+            <option value="employee" selected>👤 Employee</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Link to Employee (Optional)</label>
+          <select name="employee_id" class="form-select">
+            <option value="">— Not Linked —</option>
+            {% for emp in employees %}
+            <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.employee_code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-primary">✅ Create User</button>
+          <a href="{{ url_for('users') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

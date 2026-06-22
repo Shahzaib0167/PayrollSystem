@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}My Payslips{% endblock %}
+{% block page_title %}My Payroll History{% endblock %}
+{% block breadcrumb %}Self-Service › Payslips{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">💵 My Payroll History</div>
+    <span class="chip">{{ payrolls | length }} records</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Month / Year</th>
+          <th>Basic Salary</th>
+          <th>Gross Salary</th>
+          <th>Total Deductions</th>
+          <th>Net Salary</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payrolls %}
+        <tr>
+          <td class="text-dim">{{ loop.index }}</td>
+          <td class="font-mono">{{ "%02d"|format(p.month) }}/{{ p.year }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.basic_salary) }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+          <td class="font-mono text-success fw-bold" style="font-size:14px;">
+            PKR {{ "{:,.2f}".format(p.net_salary) }}
+          </td>
+          <td><span class="badge badge-success">{{ p.status.title() }}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('view_payroll', payroll_id=p.id) }}" class="btn btn-ghost btn-sm">👁️ View</a>
+              <a href="{{ url_for('generate_payslip', payroll_id=p.id) }}"
+                 class="btn btn-outline-primary btn-sm">⬇ PDF</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="icon">💵</div>
+              <h3>No payslips yet</h3>
+              <p>Your payslips will appear here once payroll is processed.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

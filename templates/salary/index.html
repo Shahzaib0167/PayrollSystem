@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Salary Structures{% endblock %}
+{% block page_title %}Salary Structures{% endblock %}
+{% block breadcrumb %}Payroll › Salary Structures{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">💰 Employee Salary Structures</div>
+    <span class="chip">{{ employees | length }} active employees</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Basic Salary</th>
+          <th>Total Allowances</th>
+          <th>Total Deductions</th>
+          <th>Gross Salary</th>
+          <th>Structure</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        {% set ss = emp.salary_structures | selectattr('is_active') | first %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-sm">{{ emp.full_name[0] }}</div>
+              <div>
+                <div style="font-weight:600;">{{ emp.full_name }}</div>
+                <div style="font-size:12px;color:var(--text-dim);">{{ emp.employee_code }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ emp.department.name if emp.department else '—' }}</td>
+          <td class="font-mono">PKR {{ "{:,.0f}".format(emp.basic_salary) }}</td>
+          <td class="font-mono text-success">
+            {% if ss %}+PKR {{ "{:,.0f}".format(ss.total_allowances()) }}{% else %}—{% endif %}
+          </td>
+          <td class="font-mono text-danger">
+            {% if ss %}-PKR {{ "{:,.0f}".format(ss.total_deductions()) }}{% else %}—{% endif %}
+          </td>
+          <td class="font-mono fw-bold">
+            {% if ss %}
+            PKR {{ "{:,.0f}".format(emp.basic_salary + ss.total_allowances()) }}
+            {% else %}PKR {{ "{:,.0f}".format(emp.basic_salary) }}{% endif %}
+          </td>
+          <td>
+            {% if ss %}
+            <span class="badge badge-success">✓ Assigned</span>
+            {% else %}
+            <span class="badge badge-warning">⚠ Not Set</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('assign_salary', emp_id=emp.id) }}" class="btn btn-outline-primary btn-sm">
+              {{ '✏️ Edit' if ss else '➕ Assign' }}
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8"><div class="empty-state"><p>No active employees.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

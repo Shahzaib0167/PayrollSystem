@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block breadcrumb %}Organization › Employees{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.role in ['admin', 'hr'] %}
+<a href="{{ url_for('add_employee') }}" class="btn btn-primary btn-sm">+ Add Employee</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <div class="search-bar" style="flex:1;min-width:220px;">
+        <span>🔍</span>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search by name or ID...">
+      </div>
+      <select name="dept" class="form-select" style="width:200px;">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {{ 'selected' if dept_id == d.id|string }}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      <a href="{{ url_for('employees') }}" class="btn btn-ghost btn-sm">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">👥 Employee Directory</div>
+    <span class="chip">{{ employees | length }} found</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Contact</th>
+          <th>Basic Salary</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar">{{ emp.full_name[0] }}</div>
+              <div>
+                <div style="font-weight:600;">{{ emp.full_name }}</div>
+                <div style="font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">
+                  {{ emp.employee_code }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>{{ emp.department.name if emp.department else '—' }}</td>
+          <td>{{ emp.designation }}</td>
+          <td>
+            <div style="font-size:12px;">{{ emp.email }}</div>
+            <div style="font-size:12px;color:var(--text-dim);">{{ emp.phone }}</div>
+          </td>
+          <td class="font-mono">PKR {{ "{:,.0f}".format(emp.basic_salary) }}</td>
+          <td>
+            <span class="status-dot {{ 'dot-green' if emp.status == 'active' else 'dot-red' }}"></span>
+            {{ emp.status.title() }}
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;">
+              <a href="{{ url_for('view_employee', emp_id=emp.id) }}" class="btn btn-ghost btn-sm">👁️</a>
+              {% if current_user.role in ['admin', 'hr'] %}
+              <a href="{{ url_for('edit_employee', emp_id=emp.id) }}" class="btn btn-ghost btn-sm">✏️</a>
+              {% endif %}
+              {% if current_user.role == 'admin' %}
+              <form method="POST" action="{{ url_for('delete_employee', emp_id=emp.id) }}"
+                    data-confirm="Deactivate employee '{{ emp.full_name }}'?">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="icon">👥</div>
+              <h3>No employees found</h3>
+              <p>Try adjusting your search or add new employees.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

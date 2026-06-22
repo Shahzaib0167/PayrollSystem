@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Payroll — {{ month }}/{{ year }}{% endblock %}
+{% block page_title %}Payroll{% endblock %}
+{% block breadcrumb %}Payroll › Monthly Records{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('generate_payroll') }}" class="btn btn-primary btn-sm">⚡ Generate Payroll</a>
+{% endblock %}
+
+{% block content %}
+<!-- Filter -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label class="form-label" style="margin:0;">Period:</label>
+      <select name="month" class="form-select" style="width:140px;">
+        {% for m in range(1, 13) %}
+        <option value="{{ m }}" {{ 'selected' if m == month }}>
+          {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+        </option>
+        {% endfor %}
+      </select>
+      <select name="year" class="form-select" style="width:100px;">
+        {% for y in range(2023, 2027) %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+  </div>
+</div>
+
+<!-- Totals -->
+{% if payrolls %}
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+  <div class="stat-card blue">
+    <div class="stat-icon blue">👥</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ payrolls | length }}</div>
+      <div class="stat-label">Employees Processed</div>
+    </div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-icon amber">📊</div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:18px;">PKR {{ "{:,.0f}".format(total_gross) }}</div>
+      <div class="stat-label">Total Gross Salary</div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">💰</div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:18px;">PKR {{ "{:,.0f}".format(total_net) }}</div>
+      <div class="stat-label">Total Net Salary</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📊 Payroll Records —
+      {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1] }} {{ year }}
+    </div>
+    {% if payrolls %}
+    <a href="{{ url_for('report_payroll_summary', month=month, year=year) }}" class="btn btn-ghost btn-sm">
+      📋 Summary Report
+    </a>
+    {% endif %}
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Basic Salary</th>
+          <th>Gross Salary</th>
+          <th>Deductions</th>
+          <th>Net Salary</th>
+          <th>Absent</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payrolls %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-sm">{{ p.employee.full_name[0] }}</div>
+              <div>
+                <div style="font-weight:600;">{{ p.employee.full_name }}</div>
+                <div style="font-size:12px;color:var(--text-dim);">{{ p.employee.employee_code }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.employee.department.name if p.employee.department else '—' }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.basic_salary) }}</td>
+          <td class="font-mono">PKR {{ "{:,.2f}".format(p.gross_salary) }}</td>
+          <td class="font-mono text-danger">PKR {{ "{:,.2f}".format(p.total_deductions) }}</td>
+          <td class="font-mono text-success fw-bold">PKR {{ "{:,.2f}".format(p.net_salary) }}</td>
+          <td>
+            {% if p.days_absent > 0 %}
+            <span class="badge badge-danger">{{ p.days_absent }} day(s)</span>
+            {% else %}
+            <span class="text-dim">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ 'success' if p.status == 'processed' else 'warning' }}">
+              {{ p.status.title() }}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;">
+              <a href="{{ url_for('view_payroll', payroll_id=p.id) }}" class="btn btn-ghost btn-sm">👁️</a>
+              <a href="{{ url_for('generate_payslip', payroll_id=p.id) }}"
+                 class="btn btn-outline-primary btn-sm">⬇ PDF</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <div class="icon">📊</div>
+              <h3>No payroll records</h3>
+              <p>Generate payroll for this period first.</p>
+              <a href="{{ url_for('generate_payroll') }}" class="btn btn-primary" style="margin-top:12px;">
+                ⚡ Generate Payroll
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

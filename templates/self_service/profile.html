@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block breadcrumb %}Self-Service › Profile{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">👤 Personal Information</div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;">
+        <div class="avatar" style="width:72px;height:72px;font-size:28px;">{{ emp.full_name[0] }}</div>
+        <div>
+          <div style="font-size:20px;font-weight:700;">{{ emp.full_name }}</div>
+          <div style="color:var(--text-muted);">{{ emp.designation }}</div>
+          <span class="badge badge-primary" style="margin-top:6px;">{{ emp.department.name if emp.department else '—' }}</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        {% set fields = [
+          ('🆔', 'Employee ID', emp.employee_code),
+          ('🪪', 'CNIC', emp.cnic),
+          ('📧', 'Email', emp.email),
+          ('📱', 'Phone', emp.phone),
+          ('🗓️', 'Joining Date', emp.joining_date.strftime('%d %B %Y')),
+          ('💰', 'Basic Salary', 'PKR {:,.2f}'.format(emp.basic_salary)),
+          ('🏦', 'Bank Account', emp.bank_account or '—'),
+          ('📍', 'Status', emp.status.title()),
+        ] %}
+        {% for icon, label, value in fields %}
+        <div style="padding:14px;background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border);">
+          <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+            {{ icon }} {{ label }}
+          </div>
+          <div style="font-size:14px;color:var(--text);font-weight:500;">{{ value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-top:16px;">
+    <a href="{{ url_for('self_payroll_history') }}" class="btn btn-primary">💵 My Payslips</a>
+    <a href="{{ url_for('self_attendance') }}" class="btn btn-ghost">📅 My Attendance</a>
+  </div>
+</div>
+{% endblock %}

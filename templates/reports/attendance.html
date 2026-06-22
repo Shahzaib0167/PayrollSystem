@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+{% block breadcrumb %}Reports › Attendance{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label class="form-label" style="margin:0;">Period:</label>
+      <select name="month" class="form-select" style="width:140px;">
+        {% for m in range(1, 13) %}
+        <option value="{{ m }}" {{ 'selected' if m == month }}>
+          {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+        </option>
+        {% endfor %}
+      </select>
+      <select name="year" class="form-select" style="width:100px;">
+        {% for y in range(2023, 2027) %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📅 Monthly Attendance Report —
+      {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1] }} {{ year }}
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Total Records</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>On Leave</th>
+          <th>Attendance %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in att_report %}
+        {% set pct = ((row.present / row.total * 100) | round(1)) if row.total > 0 else 0 %}
+        <tr>
+          <td class="text-dim">{{ loop.index }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-sm">{{ row.emp.full_name[0] }}</div>
+              <div>
+                <div style="font-weight:600;">{{ row.emp.full_name }}</div>
+                <div style="font-size:12px;color:var(--text-dim);">{{ row.emp.employee_code }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ row.emp.department.name if row.emp.department else '—' }}</td>
+          <td class="font-mono">{{ row.total }}</td>
+          <td><span class="badge badge-success">{{ row.present }}</span></td>
+          <td><span class="badge badge-danger">{{ row.absent }}</span></td>
+          <td><span class="badge badge-warning">{{ row.leave }}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:var(--surface);border-radius:3px;overflow:hidden;min-width:80px;">
+                <div style="height:100%;background:{{ 'var(--success)' if pct >= 80 else 'var(--warning)' if pct >= 60 else 'var(--danger)' }};
+                            width:{{ pct }}%;border-radius:3px;"></div>
+              </div>
+              <span class="font-mono" style="font-size:12px;color:var(--text-muted);">{{ pct }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <p>No attendance data for this period.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

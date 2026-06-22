@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Generate Payroll{% endblock %}
+{% block page_title %}Generate Payroll{% endblock %}
+{% block breadcrumb %}Payroll › Generate{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚡ Generate Monthly Payroll</div>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        ℹ️ This will calculate payroll for all active employees. Existing records for the selected period will be skipped.
+      </div>
+      <form method="POST">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Month *</label>
+            <select name="month" class="form-select" required>
+              {% for m in range(1, 13) %}
+              <option value="{{ m }}" {{ 'selected' if m == now.month }}>
+                {{ ['January','February','March','April','May','June',
+                     'July','August','September','October','November','December'][m-1] }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year *</label>
+            <select name="year" class="form-select" required>
+              {% for y in range(2023, 2027) %}
+              <option value="{{ y }}" {{ 'selected' if y == now.year }}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Working Days</label>
+          <input type="number" name="working_days" class="form-control" value="26" min="1" max="31"
+                 style="width:120px;">
+          <span class="form-text">Used to calculate absent day deductions (default: 26)</span>
+        </div>
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+                    padding:16px;margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;
+                      text-transform:uppercase;letter-spacing:0.5px;">Calculation Formulas</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-muted);">
+            <div>📐 <strong>Gross Salary</strong> = Basic + House + Medical + Transport Allowances</div>
+            <div>📐 <strong>Absent Deduction</strong> = (Basic ÷ Working Days) × Absent Days</div>
+            <div>📐 <strong>Net Salary</strong> = Gross − Tax − Loan − Other − Absent Deduction</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-success">⚡ Generate Payroll</button>
+          <a href="{{ url_for('payroll_list') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
